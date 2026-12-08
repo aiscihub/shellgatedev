@@ -1,13 +1,14 @@
 # MOFlect — UI demo
 
-Single-file interactive demo of the nanocarrier design platform (NanoCompass Technologies).
+Static interactive demo of the nanocarrier design platform (NanoCompass Technologies).
 Open `index.html` in a browser, use the published artifact link, or deploy it as a static site
 (see [Deploying](#deploying)).
 
 ## What it does
 
 Assemble a targeted MOF carrier and get a ranked shortlist before anything is synthesised.
-The page has three tabs: **Design + screen**, **Results**, and **Design history**.
+The page has three primary tabs: **Design + screen**, **Results**, and **Design history**.
+The **Wet-lab results** switch (off by default) reveals an optional fourth tab.
 
 - **Components (right)** — five dropdowns: MOF carrier, surface layer, peptide, model cargo, and
   target protein (HER2 only for now). The spec sheet for a component appears only while you hover
@@ -45,6 +46,52 @@ The page has three tabs: **Design + screen**, **Results**, and **Design history*
 - **Design history tab** — designs kept with **Save design**, each with its parameters and the
   numbers predicted when it was saved. Load one back into the designer or delete it. Stored in
   the browser's local storage, so the list is per browser.
+- **Wet-lab results tab (optional)** — turn it on in the header to see the historical
+  RhB@ZIF-8/PDA reference case: December HER2/BSA recovery, apparent peptide loading and
+  paired contrasts; SEM, XRD and FTIR characterization; the September release archive and
+  separate P51 pilot; and source provenance. The **Demo estimates** view generates illustrative
+  results from the current design using the existing deterministic model. Historical RhB
+  observations are not treated as measurements of the loaded fluorescein/doxorubicin design
+  or used to change any score, gate, or saved configuration. Turn the switch off to hide
+  the tab and return to the computational workflow, or open `index.html#wetlab` to opt in directly.
+
+## Wet-lab evidence snapshot
+
+The optional view was bootstrapped from the 8 December 2026
+`her2_pda_evidence_inventory_20261208_v001/WETLAB_ARTIFACTS.csv` inventory: 157 artifact locators
+and 20 selected, hash-checked source files. The inventory lists files, not 157 experiments.
+The embedded snapshot includes:
+
+- Reproduced December appendix summaries across three conjugation batches (one shared core
+  powder); HER2 recovery, BSA and competition controls, apparent loading, and descriptive
+  confidence intervals with Holm-adjusted paired comparisons. The reproduction establishes
+  arithmetic consistency of printed data, not independent measurement verification.
+- A representative annotated SEM field, the archived XRD figure, and FTIR display traces
+  downsampled from the four instrument CSVs. Neither continuous shell geometry nor dye
+  identity is established by these characterization results alone.
+- The original approximate pH 5.0 RhB release record and the later two profiles, whose
+  curve-specific pH assignments remain unconfirmed. They are not a validated pH comparison.
+  The earlier September P51 pilot is kept separate from the December batch experiment.
+
+The numeric snapshot is embedded in `index.html`, with two metadata-stripped display images
+in `assets/`. No access to the original research files is required at runtime.
+Refresh it from a matching source project with Python 3.9+ and Pillow:
+
+```sh
+python3 scripts/bootstrap_wetlab.py --inventory /path/to/WETLAB_ARTIFACTS.csv
+python3 scripts/bootstrap_wetlab.py --inventory /path/to/WETLAB_ARTIFACTS.csv --check
+```
+
+The refresh resolves the selected indexed locators, checks their SHA-256 values against
+the inventory (or the reproduced result's source hash for the printed appendix), and
+updates the embedded JSON and the two display images. Use `--root` if the research project cannot be inferred.
+The curated material-summary reports are pinned for review if they change. The normal
+static build does not require Python, Pillow, or access to the source project.
+
+**Optional is a display preference, not access control.** Like the rest of the static
+demo, the bundled summary data and selected figures are accessible to anyone who
+receives the site, even if the tab is turned off. Raw protocols and the full source
+registry are not included.
 
 ## The scoring model
 
@@ -75,7 +122,7 @@ does not predict (affinity, K_d, conjugation yield, protein corona).
 publish wraps it in its own. A web host needs a complete document, so `build.sh` wraps it:
 
 ```sh
-sh build.sh        # writes public/index.html
+sh build.sh        # writes public/index.html and copies display images to public/assets/
 ```
 
 It adds the doctype, charset, viewport, a meta description and the same small reset the artifact
@@ -95,7 +142,8 @@ of a line, since that is where the build splits head from body.
 
 ## Structure
 
-Everything is in `index.html` — no package manager, and no build step unless you are deploying.
+Application code and numeric data live in `index.html`, with the two display images in
+`assets/` — no package manager, and no build step unless you are deploying.
 
 | Section | What it holds |
 |---|---|
@@ -104,6 +152,7 @@ Everything is in `index.html` — no package manager, and no build step unless y
 | `S` | Application state |
 | `evalDesign` / `gates` / `releaseCurves` | The scoring model; each takes the design it scores |
 | `rankDesigns` / `renderRank` / `renderReadout` | Whole-design ranking and the technical readout |
+| `wetlab-data` / `showWetView` / `wetDemo` | Bundled historical evidence, optional result views, and separate model-only preview |
 | `renderPick` / `inspHTML` / `showInsp` | Component dropdowns and the hover-only spec sheet |
 | `saveDesign` / `renderHist` / `loadDesign` | Design history |
 | other `render*` | Build chips, gates, release chart, dossier |

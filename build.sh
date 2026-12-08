@@ -33,4 +33,7 @@ HEAD
   printf '\n</body>\n</html>\n'
 } > "$out/index.html"
 
+mkdir -p "$out/assets"
+cp assets/wetlab-sem.jpg assets/wetlab-xrd.jpg "$out/assets/"
+
 echo "build: wrote $out/index.html ($(wc -c < "$out/index.html" | tr -d ' ') bytes)"
